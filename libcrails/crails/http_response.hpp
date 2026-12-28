@@ -21,6 +21,7 @@ namespace Crails
     void set_status_code(HttpStatus code) { get_raw_response().result(code); }
     void set_header(boost::beast::http::field key, const std::string_view value) { if (!sent()) get_raw_response().set(key, value); }
     void set_header(const std::string_view key, const std::string_view value) override { if (!sent()) get_raw_response().set(key, value); }
+    void add_header(boost::beast::http::field key, const std::string_view value) { if (!sent()) get_raw_response().insert(key, value); }
     void set_body(const char* str, size_t size) override;
     void set_body(std::string&& body) override;
     void send();
