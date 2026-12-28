@@ -10,6 +10,7 @@
 # include <crails/shared_vars.hpp>
 # include <mutex>
 # include <future>
+# include <optional>
 
 namespace Crails
 {
@@ -26,6 +27,7 @@ namespace Crails
     const Server&                      server;
     std::promise<unsigned short>       end_promise;
     std::shared_future<unsigned short> end_future;
+    std::optional<HttpVerb>            method_override;
   public:
     Context(const Server& server, Connection& connection);
     ~Context();
@@ -40,6 +42,9 @@ namespace Crails
     void protect(std::function<void()>);
     std::shared_future<unsigned short> get_future() { return end_future; }
     bool is_finished() const { return finished.test(); }
+
+    HttpVerb method() const;
+    void override_method(HttpVerb verb) { method_override = verb; }
 
   protected:
     void run();

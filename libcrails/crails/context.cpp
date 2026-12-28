@@ -116,6 +116,11 @@ void Context::on_handled(bool handled)
   on_finished();
 }
 
+HttpVerb Context::method() const
+{
+  return method_override.value_or(connection->get_request().method());
+}
+
 string Context::responding_to_string()
 {
   const auto&  request = connection->get_request();
