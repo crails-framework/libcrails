@@ -56,7 +56,18 @@ void ExceptionCatcher::dispatch_exception(Crails::Context& context, std::excepti
     if (handler(context, eptr))
       return ;
   }
-  response_exception(context, HttpStatus::internal_server_error, "Unknown exception", "No handler was registered for this exception type");
+  try
+  {
+    std::rethrow_exception(eptr);
+  }
+  catch (const HttpExceptionBase& error)
+  {
+    response_exception(context, error.status, "HttpError", error.what());
+  }
+  catch (...)
+  {
+    response_exception(context, HttpStatus::internal_server_error, "Unknown exception", "No handler was registered for this exception type");
+  }
 }
 
 void ExceptionCatcher::response_exception(Context& context, HttpStatus status, const string& e_name, const string& e_what) const

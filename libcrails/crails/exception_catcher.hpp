@@ -3,11 +3,12 @@
 
 # include <crails/utils/backtrace.hpp>
 # include "http.hpp"
+# include "http_error.hpp"
 # include <functional>
 # include <sstream>
 # include <string>
 # include <vector>
-# include <exception>
+# include <type_traits>
 
 namespace Crails
 {
@@ -29,9 +30,15 @@ namespace Crails
         [this, exception_name](Crails::Context& context, const EXCEPTION& e)
         {
           std::stringstream stream;
+          HttpStatus        status = HttpStatus::internal_server_error;
 
+          if constexpr (std::is_polymorphic_v<std::remove_cvref_t<EXCEPTION>>)
+          {
+            if (const HttpExceptionBase* error = dynamic_cast<const HttpExceptionBase*>(&e))
+              status = error->status;
+          }
           stream << boost_ext::trace(e);
-          default_exception_handler(context, exception_name, e.what(), stream.str());
+          default_exception_handler(context, status, exception_name, e.what(), stream.str());
         });
     }
 
